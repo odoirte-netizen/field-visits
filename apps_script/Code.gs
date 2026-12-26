@@ -24,7 +24,7 @@ var TZ = 'Asia/Riyadh';
 
 var APP_TITLE = 'Field Visits · UMDCO';
 var DEFAULT_PASSWORD = '000000';
-var SCHEMA_VERSION = '4';
+var SCHEMA_VERSION = '5';
 var TOKEN_DAYS = 60;
 
 var SH = {
@@ -32,7 +32,7 @@ var SH = {
   targets: 'MonthlyTargets', sales: 'Sales'
 };
 var COLS = {
-  Users: ['email', 'name', 'role', 'salt', 'pass_hash', 'active', 'token', 'area', 'phone'],
+  Users: ['email', 'name', 'role', 'salt', 'pass_hash', 'active', 'token', 'area', 'phone', 'device_check', 'device_check_at'],
   Clients: ['code', 'name', 'rep_email', 'lat', 'lon', 'city', 'contact', 'phone', 'status', 'map_link', 'notes', 'area'],
   Visits: ['id', 'ts', 'date', 'time', 'rep_email', 'rep_name', 'client_code', 'client_name', 'visit_type',
     'lat', 'lon', 'accuracy', 'altitude', 'mock', 'distance_m', 'flag', 'tags', 'comment',
@@ -57,7 +57,8 @@ var DEFAULT_SETTINGS = {
 };
 // Tags that make a visit "fake" (flagged). Others are notes only.
 var STRONG_TAGS = ['MOCK', 'FAR', 'FROZEN', 'TELEPORT', 'ROUND', 'BURST', 'DUP',
-  'SHORT', 'OUT_FAR', 'PIN_FROZEN', 'SYNTH', 'SHARED_DEVICE', 'CALL_DENIED', 'TRACK_FAR'];
+  'SHORT', 'OUT_FAR', 'PIN_FROZEN', 'SYNTH', 'SHARED_DEVICE', 'CALL_DENIED', 'TRACK_FAR',
+  'SPOOF_ON', 'ROOTED', 'NO_SATS', 'NET_MISMATCH', 'NOT_APP'];
 /** A visit counts in reports when it was finished (or saved by an older version). */
 function _counted(v) { var st = _low(v.status); return st === '' || st === 'done'; }
 
@@ -77,7 +78,7 @@ function doPost(e) {
   var out;
   try {
     var req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    out = api({ action: 'track', token: req.token, points: req.points, device: req.device, batch: req.batch });
+    out = api({ action: 'track', token: req.token, points: req.points, device: req.device, batch: req.batch, check: req.check });
   } catch (err) { out = { ok: false, err: 'SERVER', msg: String(err) }; }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -117,7 +118,7 @@ var ACTIONS = {
   cancelVisit:     { run: function (me, r) { return _cancelVisit(me, r.id); } },
   verifyList:      { manager: true, run: function (me, r) { return _verifyList(r.day); } },
   setVerify:       { manager: true, run: function (me, r) { return _setVerify(me, r.id, r.status); } },
-  track:           { run: function (me, r) { return _saveTrack(me, r.points, r.device, r.batch); } },
+  track:           { run: function (me, r) { if (me.role === 'rep' && r.check) _lock(function () { _saveCheck(me.email, r.check); }); return _saveTrack(me, r.points, r.device, r.batch); } },
   trackOf:         { manager: true, run: function (me, r) { return _trackOf(r.rep, r.day); } },
   users:           { manager: true, run: function () { return _usersOut(); } },
   saveUser:        { manager: true, run: function (me, r) { return _saveUser(me, r.user); } },
@@ -443,6 +444,8 @@ function _usersOut() {
   return _rows(SH.users).map(function (u) {
     return { email: _low(u.email), name: _str(u.name), role: _role(u), active: _active(u),
       area: _str(u.area), phone: _str(u.phone), clients: byRep[_low(u.email)] || 0,
+      check: (function () { try { return JSON.parse(_str(u.device_check) || 'null'); } catch (e) { return null; } })(),
+      checkAt: _str(u.device_check_at),
       defaultPw: _hash(DEFAULT_PASSWORD, u.salt) === _str(u.pass_hash) };
   }).sort(function (a, b) { return (a.role === b.role ? 0 : a.role === 'manager' ? -1 : 1) || a.name.localeCompare(b.name); });
 }
@@ -651,6 +654,7 @@ function _visitOut(v, clientMap, forManager) {
     o.outDist = _num(v.out_distance_m); o.outAcc = _num(v.out_accuracy);
     o.device = _str(v.device_id); o.platform = _str(v.platform);
     o.verify = _low(v.verify_status); o.verifyBy = _str(v.verify_by); o.verifyAt = _str(v.verify_at);
+    try { var gi = JSON.parse(_str(v.gps_info) || '{}'); o.phone = gi.ph || (gi.out && gi.out.ph) || null; o.sats = gi.sats; o.netDist = gi.nd; } catch (e) { }
   }
   return o;
 }
@@ -1069,14 +1073,48 @@ function _gpsIn(g) {
   var lat = _num(g.lat), lon = _num(g.lon);
   var ok = lat !== null && lon !== null && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0);
   return { ok: ok, lat: lat, lon: lon, acc: _num(g.accuracy), alt: _num(g.altitude), mock: _bool(g.mock),
-    source: _str(g.source).slice(0, 30), n: _num(g.n) || 1, spread: _num(g.spread), accKinds: _num(g.accKinds) };
+    source: _str(g.source).slice(0, 30), n: _num(g.n) || 1, spread: _num(g.spread), accKinds: _num(g.accKinds),
+    provider: _low(g.provider || ''), sats: _num(g.sats), netDist: _num(g.netDist), netAcc: _num(g.netAcc),
+    check: (g.check && typeof g.check === 'object') ? g.check : null };
 }
 /** Several readings that are exactly the same, with "perfect" accuracy = simulated location. */
 function _synthetic(g) {
   return g.n >= 4 && g.spread === 0 && g.accKinds === 1 && g.acc !== null && g.acc <= 20;
 }
 function _gpsInfo(g) {
-  return JSON.stringify({ n: g.n, sp: g.spread, ak: g.accKinds, alt: g.alt === null ? null : Math.round(g.alt), src: g.source });
+  return JSON.stringify({ n: g.n, sp: g.spread, ak: g.accKinds, alt: g.alt === null ? null : Math.round(g.alt), src: g.source,
+    prov: g.provider || undefined, sats: g.sats === null ? undefined : g.sats, nd: g.netDist === null ? undefined : g.netDist,
+    ph: _checkShort(g.check) || undefined });
+}
+/* ---------- phone checks (Android app) ---------- */
+function _checkShort(c) {
+  if (!c) return null;
+  var apps = Array.isArray(c.spoofApps) ? c.spoofApps.map(function (a) { return _str(a && (a.name || a.pkg)).slice(0, 40); }).filter(Boolean).slice(0, 8) : [];
+  return { apps: apps, sel: _str(c.mockSelected).slice(0, 40), root: _bool(c.root), dev: _bool(c.devMode),
+    clock: c.autoTime === false || _low(c.autoTime) === 'false', model: _str(c.model).slice(0, 40) };
+}
+/** Fraud tags from the phone check, satellites, network position and how the app was opened. */
+function _phoneTags(g, platform) {
+  var t = [], c = _checkShort(g.check);
+  if (c) {
+    if (c.sel) t.push('SPOOF_ON');          // fake-GPS app selected in Developer options
+    if (c.apps.length) t.push('SPOOF_APP'); // fake-GPS app installed (warning)
+    if (c.root) t.push('ROOTED');
+    if (c.dev) t.push('DEV_MODE');          // warning
+    if (c.clock) t.push('CLOCK_MANUAL');    // warning
+  }
+  if (g.provider === 'gps' && g.sats === 0 && g.acc !== null && g.acc <= 30) t.push('NO_SATS');
+  if (g.netDist !== null && g.netDist > 3000 && (g.netAcc === null || g.netDist > 2 * g.netAcc)) t.push('NET_MISMATCH');
+  platform = _low(platform);
+  if (/^android-(browser|home)/.test(platform)) t.push('NOT_APP');   // Android without the app = no fake-GPS checks
+  if (/^iphone/.test(platform) && g.acc !== null && g.acc <= 20 && g.alt === null) t.push('NO_ALT'); // warning
+  return t;
+}
+function _saveCheck(email, check) {
+  var c = _checkShort(check);
+  if (!c) return;
+  var u = _user(email);
+  if (u) _update(SH.users, u._row, { device_check: JSON.stringify(c), device_check_at: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm') });
 }
 function _visitStart(v) {   // Date of check-in
   if (Object.prototype.toString.call(v.ts) === '[object Date]' && !isNaN(v.ts.getTime())) return v.ts;
@@ -1113,6 +1151,8 @@ function _startVisit(me, v) {
     }).sort(function (a, b) { return _ts(a.time).localeCompare(_ts(b.time)); });
     var chk = _check(client, { lat: g.lat, lon: g.lon, acc: g.acc, mock: g.mock, time: time, now: now }, mine);
     if (_synthetic(g)) chk.tags.push('SYNTH');
+    _phoneTags(g, v.platform).forEach(function (t) { if (chk.tags.indexOf(t) < 0) chk.tags.push(t); });
+    _saveCheck(me.email, g.check);
     var device = _str(v.device).slice(0, 40);
     if (_shared(device, me.email, today)) chk.tags.push('SHARED_DEVICE');
     var id = 'V' + Utilities.formatDate(now, TZ, 'yyMMddHHmmss') + Math.floor(Math.random() * 900 + 100);
@@ -1157,6 +1197,8 @@ function _finishVisit(me, v) {
     if (mins >= 3 && g.acc !== null && g.acc <= 20 && _num(row.accuracy) !== null && _num(row.accuracy) <= 20 &&
         Math.abs(g.lat - _num(row.lat)) < 1e-7 && Math.abs(g.lon - _num(row.lon)) < 1e-7) add('PIN_FROZEN');
     if (_synthetic(g)) add('SYNTH');
+    _phoneTags(g, v.platform).forEach(add);
+    _saveCheck(me.email, g.check);
     if (_shared(_str(v.device).slice(0, 40), me.email, _visitDay(row))) add('SHARED_DEVICE');
     // automatic track points recorded during the visit
     var tp = _trackOf(me.email, _visitDay(row), _visitStart(row).getTime() - 10 * 60000, now.getTime() + 2 * 60000).points;

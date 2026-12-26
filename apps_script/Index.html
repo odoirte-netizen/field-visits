@@ -273,7 +273,11 @@ en:{
   openRoute:'Open the route in Google Maps', firstIn:'First arrival', lastOut:'Last departure', atCustomers:'Time at customers', travelKm:'Distance travelled',
   verifiedBy:'Verified', checkedOf:'checked', ofVisits:'of {n} visits that day',
   tag_SHORT:'Visit too short', tag_OUT_FAR:'Finished far from customer', tag_PIN_FROZEN:'Identical pin at arrival and departure', tag_SYNTH:'Location looks simulated',
-  tag_TRACK_FAR:'Location track was far from the customer', tag_SHARED_DEVICE:'Phone used by another rep', tag_CALL_DENIED:'Customer said no visit', tag_NO_CHECKOUT:'Not finished',
+  tag_TRACK_FAR:'Location track was far from the customer',
+  tag_SPOOF_ON:'Fake-GPS app turned on', tag_SPOOF_APP:'Fake-GPS app installed', tag_ROOTED:'Rooted phone', tag_DEV_MODE:'Developer options on',
+  tag_CLOCK_MANUAL:'Manual phone clock', tag_NO_SATS:'GPS with no satellites', tag_NET_MISMATCH:'GPS ≠ phone-network position',
+  tag_NOT_APP:'Used Android browser, not the app', tag_NO_ALT:'Precise position without altitude',
+  phoneCheck:'Phone check', phoneOk:'No fake-GPS apps found', satellites:'GPS satellites', netGap:'Distance to phone-network position', notChecked:'Not checked yet (opens the app on Android)', tag_SHARED_DEVICE:'Phone used by another rep', tag_CALL_DENIED:'Customer said no visit', tag_NO_CHECKOUT:'Not finished',
   minVisit:'Minimum visit time (minutes) — shorter visits are flagged', verifyPerDay:'Visits to verify by call each day',
   trk_bg:'Set Field Visits location to “Allow all the time”, so your working-hours location ({from}–{to}) is recorded automatically.',
   trk_loc:'Location permission is missing for Field Visits.', trk_off:'The phone location is switched off. Turn it on for working hours.',
@@ -282,6 +286,7 @@ en:{
   btnAllowAll:'Allow all the time', btnBattery:'Allow', trackMap:'Location track', trackPts:'Location points', noTrack:'No automatic location for this day',
   gap:'No location', firstPt:'First', lastPt:'Last', fakeGps:'Fake GPS', trackFrom:'Record location from', trackTo:'until', trackEvery:'every (minutes)',
   trackHelp:'Reps’ location is recorded automatically during these hours — on Android in the background, on iPhone while the app is open.',
+  visitsByRepDay:'Visits by representative —',
   importV:'Import visits', lastDay:'Last day', noTargets:'Set targets in Settings → Targets to see achievement %', noAreas:'Add an area to your customers (Customers page) to see this chart', fqTitle:'Import visits from FocusQuad Excel', fqHelp:'Choose the FocusQuad export (e.g. Month.xlsx or Daily.xlsx). Visits already in the app are skipped, so importing the same file twice is safe.',
   chooseFile:'Choose Excel file', reading:'Reading the file…', fileHas:'File has', visitsFrom:'visits from', lastNDays:'Last {n} days', allFile:'Whole file',
   willImport:'Will import', importNow:'Import', importing:'Importing…', added:'Added', duplicatesSkipped:'Already in the app (skipped)',
@@ -358,7 +363,11 @@ ar:{
   openRoute:'فتح المسار في خرائط جوجل', firstIn:'أول وصول', lastOut:'آخر مغادرة', atCustomers:'الوقت عند العملاء', travelKm:'المسافة المقطوعة',
   verifiedBy:'تم التحقق', checkedOf:'تم التحقق', ofVisits:'من {n} زيارة في ذلك اليوم',
   tag_SHORT:'زيارة قصيرة جدًا', tag_OUT_FAR:'أنهى الزيارة بعيدًا عن العميل', tag_PIN_FROZEN:'نفس الموقع تمامًا عند الوصول والمغادرة', tag_SYNTH:'الموقع يبدو مُصطنعًا',
-  tag_TRACK_FAR:'مسار الموقع كان بعيدًا عن العميل', tag_SHARED_DEVICE:'الجوال استخدمه مندوب آخر', tag_CALL_DENIED:'العميل نفى الزيارة', tag_NO_CHECKOUT:'لم تُنهَ',
+  tag_TRACK_FAR:'مسار الموقع كان بعيدًا عن العميل',
+  tag_SPOOF_ON:'تطبيق موقع وهمي مُفعّل', tag_SPOOF_APP:'تطبيق موقع وهمي مُثبّت', tag_ROOTED:'جوال مكسور الحماية (روت)', tag_DEV_MODE:'خيارات المطور مفعّلة',
+  tag_CLOCK_MANUAL:'ساعة الجوال يدوية', tag_NO_SATS:'GPS بدون أقمار صناعية', tag_NET_MISMATCH:'موقع GPS لا يطابق موقع شبكة الجوال',
+  tag_NOT_APP:'استخدم متصفح أندرويد بدل التطبيق', tag_NO_ALT:'موقع دقيق بدون ارتفاع',
+  phoneCheck:'فحص الجوال', phoneOk:'لا توجد تطبيقات موقع وهمي', satellites:'أقمار GPS', netGap:'المسافة عن موقع شبكة الجوال', notChecked:'لم يُفحص بعد (عند فتح التطبيق على أندرويد)', tag_SHARED_DEVICE:'الجوال استخدمه مندوب آخر', tag_CALL_DENIED:'العميل نفى الزيارة', tag_NO_CHECKOUT:'لم تُنهَ',
   minVisit:'أقل مدة للزيارة (دقائق) — الأقصر تُعلَّم', verifyPerDay:'عدد الزيارات للتحقق بالاتصال يوميًا',
   trk_bg:'اضبط موقع تطبيق الزيارات على «السماح طوال الوقت» ليُسجَّل موقعك تلقائيًا أثناء العمل ({from}–{to}).',
   trk_loc:'صلاحية الموقع غير ممنوحة لتطبيق الزيارات.', trk_off:'خدمة الموقع في الجوال مغلقة. شغّلها أثناء ساعات العمل.',
@@ -367,6 +376,7 @@ ar:{
   btnAllowAll:'السماح طوال الوقت', btnBattery:'سماح', trackMap:'مسار الموقع', trackPts:'نقاط الموقع', noTrack:'لا يوجد موقع تلقائي لهذا اليوم',
   gap:'بدون موقع', firstPt:'أول', lastPt:'آخر', fakeGps:'موقع وهمي', trackFrom:'تسجيل الموقع من', trackTo:'إلى', trackEvery:'كل (دقائق)',
   trackHelp:'يُسجَّل موقع المندوبين تلقائيًا خلال هذه الساعات — في أندرويد بالخلفية، وفي الآيفون أثناء فتح التطبيق.',
+  visitsByRepDay:'الزيارات حسب المندوب —',
   importV:'استيراد الزيارات', lastDay:'آخر يوم', noTargets:'حدد المستهدفات من الإعدادات ← المستهدفات لرؤية نسب التحقيق', noAreas:'أضف المنطقة للعملاء (صفحة العملاء) لرؤية هذا الرسم', fqTitle:'استيراد الزيارات من ملف إكسل فوكس كواد', fqHelp:'اختر ملف التصدير من فوكس كواد (مثل Month.xlsx أو Daily.xlsx). الزيارات الموجودة مسبقًا يتم تجاهلها، لذا يمكن استيراد نفس الملف مرتين بأمان.',
   chooseFile:'اختر ملف إكسل', reading:'جارٍ قراءة الملف…', fileHas:'الملف يحتوي', visitsFrom:'زيارة من', lastNDays:'آخر {n} أيام', allFile:'الملف كاملًا',
   willImport:'سيتم استيراد', importNow:'استيراد', importing:'جارٍ الاستيراد…', added:'تمت الإضافة', duplicatesSkipped:'موجودة مسبقًا (تم تجاهلها)',
@@ -615,23 +625,21 @@ function pgSummaryMgr(){
   if(!S.day) S.day = addDays(todayStr(),-1);
   call('summary',{month:S.month, day:S.day}).then(function(d){
     S.day = d.day;
-    var T0=d.total, pace = d.workDays? Math.round(d.workDaysDone/d.workDays*100):null;
-    var sp=pct(T0.sales,T0.salesTarget), cp=pct(T0.coll,T0.collTarget);
+    var T0=d.total;
     var html =
     '<div class="ptitle"><h1>'+t('summary')+'</h1><div class="sp"></div><div class="tools">'+
       '<select id="s_m" class="in-f" style="width:auto">'+monthOptions(S.month)+'</select>'+
       '<label class="f" style="margin:0">'+t('day')+'</label><input id="s_d" type="date" class="in-f" style="width:auto" value="'+d.day+'" max="'+d.today+'">'+
     '</div></div>'+
     '<div class="kpis">'+
-      kpi('gold','sales','', t('sales'), money(T0.sales), t('target')+': '+money(T0.salesTarget), sp, pace)+
-      kpi('green','collection','', t('collection'), money(T0.coll), t('target')+': '+money(T0.collTarget), cp, pace)+
       kpi('navy','visitsMTD','', t('visitsMTD'), fmt(T0.visitsMTD), (d.workDaysDone)+' / '+d.workDays+' '+t('workDays'))+
       kpi('','visitsDay','', t('visitsDayL')+' '+dLabel(d.day), fmt(T0.visitsDay), dLabel(d.day,true))+
-      kpi('red','fakeDay','', t('fakeDayL')+' '+dLabel(d.day), fmt(T0.fakeDay), t('fakeMTD')+': '+fmt(T0.fakeMTD))+
+      kpi('red','fakeDay','', t('fakeDayL')+' '+dLabel(d.day), fmt(T0.fakeDay), T0.visitsDay? Math.round(T0.fakeDay/T0.visitsDay*100)+'%' : '')+
+      kpi('red','fakeMTD','', t('fakeMTD'), fmt(T0.fakeMTD), T0.visitsMTD? Math.round(T0.fakeMTD/T0.visitsMTD*100)+'%' : '')+
     '</div>'+
     '<div class="card" style="margin-bottom:16px"><div class="flex"><h2 style="margin:0">'+t('byRep')+'</h2><span class="right small mut">'+t('day')+': '+dLabel(d.day,true)+'</span></div><div style="height:10px"></div>'+
-      repTable(d, pace)+'</div>'+
-    '<div class="card"><h2>'+t('salesAch')+'</h2><div class="chart tall"><canvas id="c_ach"></canvas></div></div>';
+      repTable(d)+'</div>'+
+    '<div class="card"><h2>'+t('visitsByRepDay')+' '+dLabel(d.day)+'</h2><div class="chart tall"><canvas id="c_ach"></canvas></div></div>';
     $('#view').innerHTML = html;
     $('#s_m').onchange=function(){ S.month=this.value; go('summary'); };
     $('#s_d').onchange=function(){ if(this.value){ S.day=this.value; go('summary'); } };
@@ -646,24 +654,20 @@ function kpi(color, kind, rep, label, value, sub, p, pace){
 function nb(kind, rep, val, title, red, ck){ var z=(val===0||val==='0'); return '<button class="num'+(ck?' c-'+ck:'')+(red&&!z&&!ck?' red':'')+(z?' zero':'')+'" data-d="'+kind+'" data-rep="'+esc(rep)+'" data-title="'+esc(title)+'">'+(typeof val==='string'?val:fmt(val))+'</button>'; }
 function hdot(k,label){ var i=label.indexOf(' '), first=i<0?label:label.slice(0,i), rest=i<0?'':label.slice(i);
   return '<span class="hd"><span style="white-space:nowrap"><i style="background:var(--c-'+k+')"></i>'+first+'</span>'+rest+'</span>'; }
-function repTable(d, pace){
+function repTable(d){
   if(!d.reps.length) return '<div class="empty">'+t('noData')+'</div>';
   var dl=dLabel(d.day);
   var h='<div class="tw"><table class="t"><thead><tr><th class="sticky">'+t('rep')+'</th>'+
-   '<th class="n">'+hdot('sales',t('sales'))+'</th><th class="n">'+hdot('coll',t('collection'))+'</th>'+
    '<th class="n">'+hdot('vis',t('visitsDayL')+' '+dl)+'</th><th class="n">'+hdot('fake',t('fakeDayL')+' '+dl)+'</th><th class="n">'+hdot('cust',t('clientsN'))+'</th></tr></thead><tbody>';
   d.reps.forEach(function(r){
     var n=r.name;
     h+='<tr><td class="sticky"><b>'+esc(r.name)+'</b>'+(r.active?'':' <span class="pill grey">'+t('disabled')+'</span>')+'</td>'+
-      '<td class="n">'+nb('sales',r.email,money(r.sales),t('sales')+' — '+n,0,'sales')+'</td>'+
-      '<td class="n">'+nb('collection',r.email,money(r.coll),t('collection')+' — '+n,0,'coll')+'</td>'+
       '<td class="n">'+nb('visitsDay',r.email,r.visitsDay,t('visitsDayL')+' '+dl+' — '+n,0,'vis')+'</td>'+
       '<td class="n">'+nb('fakeDay',r.email,r.fakeDay,t('fakeDayL')+' '+dl+' — '+n,0,'fake')+'</td>'+
       '<td class="n">'+nb('clients',r.email,r.clients,t('clientsN')+' — '+n,0,'cust')+'</td></tr>';
   });
   var T0=d.total;
-  h+='<tr class="tot"><td class="sticky">'+t('total')+'</td><td class="n">'+nb('sales','',money(T0.sales),t('sales'),0,'sales')+'</td>'+
-    '<td class="n">'+nb('collection','',money(T0.coll),t('collection'),0,'coll')+'</td>'+
+  h+='<tr class="tot"><td class="sticky">'+t('total')+'</td>'+
     '<td class="n">'+nb('visitsDay','',T0.visitsDay,t('visitsDayL')+' '+dl,0,'vis')+'</td>'+
     '<td class="n">'+nb('fakeDay','',T0.fakeDay,t('fakeDayL')+' '+dl,0,'fake')+'</td>'+
     '<td class="n"><span class="num c-cust" style="cursor:default">'+fmt(T0.clients)+'</span></td></tr>';
@@ -695,14 +699,13 @@ var barValues = { id:'barValues', afterDatasetsDraw:function(ch){
   ctx.restore();
 }};
 function achChart(reps){
-  var rs = reps.filter(function(r){ return r.sales||r.coll; }).sort(function(a,b){ return (b.sales+b.coll)-(a.sales+a.coll); });
-  if(!rs.length){ var c=$('#c_ach'); if(c){ c.parentNode.style.height='auto'; c.parentNode.innerHTML='<div class="empty">'+t('noData')+'</div>'; } return; }
-  $('#c_ach').parentNode.style.height = Math.max(280, rs.length*58+70)+'px';
+  var rs = reps.filter(function(r){ return r.visitsDay; }).sort(function(a,b){ return b.visitsDay-a.visitsDay; });
+  if(!rs.length){ var c=$('#c_ach'); if(c){ c.parentNode.style.height='auto'; c.parentNode.innerHTML='<div class="empty">'+t('noVisitsDay')+'</div>'; } return; }
+  $('#c_ach').parentNode.style.height = Math.max(260, rs.length*42+70)+'px';
   mkChart('c_ach',{ type:'bar', data:{ labels:rs.map(function(r){return r.name;}), datasets:[
-    {label:t('sales'), data:rs.map(function(r){return r.sales;}), backgroundColor:COL.gold, borderRadius:6, barPercentage:.8},
-    {label:t('collection'), data:rs.map(function(r){return r.coll;}), backgroundColor:COL.sky, borderRadius:6, barPercentage:.8}
-  ]}, plugins:[barValues], options: baseOpts({ indexAxis:'y', scales:{ x:{ ticks:{ callback:function(v){ return fmt(v); } } }, y:{ position: S.lang==='ar'?'right':'left' } },
-    plugins:{ tooltip:{ callbacks:{ label:function(c){ return c.dataset.label+': '+money(c.raw); } } } } }) });
+    {label:t('clean'), data:rs.map(function(r){return r.visitsDay-(r.fakeDay||0);}), backgroundColor:COL.sky, borderRadius:6, barPercentage:.8},
+    {label:t('fake'), data:rs.map(function(r){return r.fakeDay||0;}), backgroundColor:COL.red, borderRadius:6, barPercentage:.8}
+  ]}, plugins:[barValues], options: baseOpts({ indexAxis:'y', scales:{ x:{ stacked:true, ticks:{ precision:0 } }, y:{ stacked:true, position: S.lang==='ar'?'right':'left' } } }) });
 }
 
 /* ---------------- drill-down details ---------------- */
@@ -730,13 +733,23 @@ function detailsTable(kind, rows, showRep){
   }
   return h+'</tbody></table></div><div class="small mut" style="margin-top:8px">'+rows.length+'</div>';
 }
-var STRONG=['MOCK','FAR','FROZEN','TELEPORT','ROUND','BURST','DUP','SHORT','OUT_FAR','PIN_FROZEN','SYNTH','SHARED_DEVICE','CALL_DENIED','TRACK_FAR'];
+var STRONG=['MOCK','FAR','FROZEN','TELEPORT','ROUND','BURST','DUP','SHORT','OUT_FAR','PIN_FROZEN','SYNTH','SHARED_DEVICE','CALL_DENIED','TRACK_FAR','SPOOF_ON','ROOTED','NO_SATS','NET_MISMATCH','NOT_APP'];
 function visitHead(showRep){ var mgr=S.me.role==='manager'; return '<thead><tr><th>'+t('date')+'</th><th>'+t('time')+'</th><th class="n">'+t('duration')+'</th>'+(showRep?'<th>'+t('rep')+'</th>':'')+'<th>'+t('customer')+'</th><th>'+t('area')+'</th><th>'+t('person')+'</th><th>'+t('mobile')+'</th>'+(mgr?'<th>'+t('flags')+'</th><th class="n">'+t('distance')+'</th>':'')+'<th>'+t('pin')+'</th></tr></thead>'; }
 function tagsHtml(v){
   var st=v.status&&v.status!=='done'?'<span class="pill '+(v.status==='open'?'mid':'grey')+'">'+t('st_'+v.status)+'</span> ':'';
   var ver=v.verify==='confirmed'?' <span class="pill good">'+t('v_confirmed')+'</span>':(v.verify==='noanswer'?' <span class="pill grey">'+t('v_noanswer')+'</span>':'');
   if(!v.tags) return st+(v.flag?'<span class="tag">!</span>':((!v.status||v.status==='done')?'<span class="ok">✓</span>':''))+ver;
   return st+v.tags.split(/\s+/).filter(Boolean).map(function(x){ var strong=STRONG.indexOf(x)>=0; var lb=t('tag_'+x); if(lb.indexOf('tag_')===0) lb=x.replace(/_/g,' '); return '<span class="tag'+(strong?'':' note')+'">'+esc(lb)+'</span>'; }).join('')+(v.flag?'':' <span class="ok">✓</span>')+ver;
+}
+function phoneHtml(c){
+  if(!c) return '<span class="mut">'+t('notChecked')+'</span>';
+  var out=[];
+  if(c.sel) out.push('<span class="tag">'+t('tag_SPOOF_ON')+': '+esc(c.sel)+'</span>');
+  if(c.apps&&c.apps.length) out.push('<span class="tag'+(c.sel?' note':'')+'">'+t('tag_SPOOF_APP')+': '+esc(c.apps.join('، '))+'</span>');
+  if(c.root) out.push('<span class="tag">'+t('tag_ROOTED')+'</span>');
+  if(c.dev) out.push('<span class="tag note">'+t('tag_DEV_MODE')+'</span>');
+  if(c.clock) out.push('<span class="tag note">'+t('tag_CLOCK_MANUAL')+'</span>');
+  return out.length? out.join(' ') : '<span class="ok">✓ '+t('phoneOk')+'</span>';
 }
 function timeRange(v){ return esc(v.time)+(v.out?'–'+esc(v.out):''); }
 function durHtml(v){
@@ -764,7 +777,10 @@ function visitModal(v){
     (v.comment?line(t('notes'), esc(v.comment)):'')+
     (mgr? line(t('flags'), tagsHtml(v))+line(t('distance'), (v.dist==null?'—':fmt(v.dist)+' m')+(v.outDist!=null?' → '+fmt(v.outDist)+' m':''))+
       line(t('accuracy'), (v.acc==null?'—':'±'+fmt(v.acc)+' m')+(v.outAcc!=null?' → ±'+fmt(v.outAcc)+' m':''))+
-      line(t('device'), esc((v.platform||v.src||'web')+(v.device?' · '+v.device.slice(-6):'')))+
+      line(t('device'), esc((v.platform||v.src||'web')+(v.device?' · '+v.device.slice(-6):'')+(v.phone&&v.phone.model?' · '+v.phone.model:'')))+
+      (v.phone?line(t('phoneCheck'), phoneHtml(v.phone)):'')+
+      (v.sats!=null&&v.sats>=0?line(t('satellites'), v.sats):'')+
+      (v.netDist!=null?line(t('netGap'), fmt(v.netDist)+' m'):'')+
       (v.verify?line(t('verifiedBy'), t('v_'+v.verify)+' · '+esc(v.verifyAt)):''):'')+
     line(t('pin')+' · '+t('checkIn'), pinLink(v.lat,v.lon))+(v.outLat!=null?line(t('pin')+' · '+t('checkOut'), pinLink(v.outLat,v.outLon)):'')+
    '</tbody></table></div>';
@@ -879,16 +895,13 @@ function verifyModal(){
 function pgSummaryRep(){
   S.day = addDays(todayStr(),-1);
   call('summary',{month:S.month, day:S.day}).then(function(d){
-    var r = d.reps[0] || {sales:0,salesTarget:0,coll:0,collTarget:0,visitsMTD:0,visitsDay:0,clients:0,daysActive:0};
-    var pace = d.workDays? Math.round(d.workDaysDone/d.workDays*100):null;
+    var r = d.reps[0] || {visitsMTD:0,visitsDay:0,clients:0,daysActive:0};
     var avg = d.workDaysDone? (r.visitsMTD/d.workDaysDone):0;
     $('#view').innerHTML =
     '<div class="ptitle"><h1>'+t('summary')+'</h1><div class="sp"></div><div class="tools"><select id="s_m" class="in-f" style="width:auto">'+monthOptions(S.month)+'</select></div></div>'+
-    '<div class="card" style="margin-bottom:14px;background:var(--grad);color:#fff;border:0"><div class="flex"><div>'+logo(46)+'</div><div><div style="font-size:19px;font-weight:800">'+esc(S.me.name)+'</div><div class="small" style="opacity:.9">'+mLabel(d.month)+' · '+t('pace')+': '+(pace===null?'—':pace+'%')+'</div></div>'+
+    '<div class="card" style="margin-bottom:14px;background:var(--grad);color:#fff;border:0"><div class="flex"><div>'+logo(46)+'</div><div><div style="font-size:19px;font-weight:800">'+esc(S.me.name)+'</div><div class="small" style="opacity:.9">'+mLabel(d.month)+'</div></div>'+
       '<button class="btn gold right" onclick="go(\'visits\')">'+IC.visits.replace('<svg','<svg width="18" height="18"')+' '+t('newVisit')+'</button></div></div>'+
     '<div class="kpis">'+
-      kpi('gold','sales','', t('sales'), money(r.sales), t('target')+': '+money(r.salesTarget), pct(r.sales,r.salesTarget), pace)+
-      kpi('green','collection','', t('collection'), money(r.coll), t('target')+': '+money(r.collTarget), pct(r.coll,r.collTarget), pace)+
       kpi('navy','visitsMTD','', t('visitsMTD'), fmt(r.visitsMTD), t('avgDaily')+': '+avg.toFixed(1))+
       kpi('','visitsDay','', t('yesterday'), fmt(r.visitsDay), dLabel(d.day,true))+
       kpi('','clients','', t('clientsN'), fmt(r.clients), '')+
@@ -1251,7 +1264,8 @@ function getGps(cb){
       if(r){
         clearInterval(iv);
         var o={}; try{ o=JSON.parse(r); }catch(e){}
-        if(o.ok && o.lat!=null) return done({lat:o.lat,lon:o.lon,accuracy:o.accuracy,altitude:o.altitude,mock:!!o.mock,source:'android'+(o.provider?'-'+o.provider:''),n:1});
+        if(o.ok && o.lat!=null) return done({lat:o.lat,lon:o.lon,accuracy:o.accuracy,altitude:o.altitude,mock:!!o.mock,source:'android'+(o.provider?'-'+o.provider:''),n:1,
+          provider:o.provider||'', sats:(o.sats==null?null:o.sats), netDist:(o.netDist==null?null:o.netDist), netAcc:(o.netAcc==null?null:o.netAcc), check:o.check||null});
         if(o.err==='nofix') return web('android-web','nofix');
         return done(null, o.err||'nofix');
       }
@@ -1330,7 +1344,7 @@ function finishVisit(){
 var ST = { tab:'' , tmonth:'', smonth:''};
 function pgSettings(){
   var mgr=S.me.role==='manager';
-  var tabs = mgr? ['users','targets','salesColl','importV','system','myAccount'] : ['myAccount'];
+  var tabs = mgr? ['users','importV','system','myAccount'] : ['myAccount'];
   if(tabs.indexOf(ST.tab)<0) ST.tab=tabs[0];
   $('#view').innerHTML='<div class="ptitle"><h1>'+t('settings')+'</h1></div>'+
     (tabs.length>1?'<div class="subtabs">'+tabs.map(function(x){return '<button data-st="'+x+'" class="'+(ST.tab===x?'on':'')+'">'+t(x)+'</button>';}).join('')+'</div>':'')+
@@ -1341,11 +1355,12 @@ function pgSettings(){
 function stUsers(){
   call('users').then(function(list){
     var h='<div class="card"><div class="flex" style="margin-bottom:12px"><h2 style="margin:0">'+t('users')+'</h2><button class="btn gold right" id="u_add">+ '+t('addUser')+'</button></div>'+
-      '<div class="tw"><table class="t"><thead><tr><th>'+t('name')+'</th><th>'+t('email')+'</th><th>'+t('role')+'</th><th>'+t('active')+'</th><th class="n">'+t('clientsN')+'</th><th></th></tr></thead><tbody>'+
+      '<div class="tw"><table class="t"><thead><tr><th>'+t('name')+'</th><th>'+t('email')+'</th><th>'+t('role')+'</th><th>'+t('active')+'</th><th class="n">'+t('clientsN')+'</th><th>'+t('phoneCheck')+'</th><th></th></tr></thead><tbody>'+
       list.map(function(u,i){ return '<tr><td><b>'+esc(u.name)+'</b>'+(u.defaultPw?' <span class="pill mid">'+t('defaultPw')+'</span>':'')+'</td><td dir="ltr">'+esc(u.email)+'</td>'+
         '<td><span class="pill '+(u.role==='manager'?'':'grey')+'">'+(u.role==='manager'?t('roleMgr'):t('roleRep'))+'</span></td>'+
         '<td><label class="switch"><input type="checkbox" data-act="'+i+'"'+(u.active?' checked':'')+(u.email===S.me.email?' disabled':'')+'><span></span></label></td>'+
         '<td class="n">'+u.clients+'</td>'+
+        '<td class="wrap small">'+(u.role==='rep'? phoneHtml(u.check)+(u.checkAt?'<div class="mut">'+esc(u.checkAt)+'</div>':'') : '')+'</td>'+
         '<td><div class="flex" style="gap:6px;flex-wrap:nowrap"><button class="btn ghost sm" data-ue="'+i+'">'+t('edit')+'</button><button class="btn ghost sm" data-ur="'+i+'">'+t('resetPw')+'</button></div></td></tr>'; }).join('')+
       '</tbody></table></div></div>';
     $('#st_body').innerHTML=h;
