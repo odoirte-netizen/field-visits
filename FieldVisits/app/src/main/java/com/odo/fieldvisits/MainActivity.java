@@ -172,6 +172,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        PhoneCheck.reset();
         TrackService.start(this);   // e.g. came back from the "Allow all the time" settings page
     }
 
@@ -218,6 +219,8 @@ public class MainActivity extends AppCompatActivity {
     private class GpsBridge {
 
         private volatile String lastResult = "";   // "" = pending
+        private volatile Location bestNet = null;   // phone-network position, to compare with GPS
+        private GnssWatch gnss = null;              // satellites used (Android 7+)
         private static final long WAIT_MS = 25000;  // total wait for a fix
         private static final float GOOD_M = 100f;   // accept at once when this accurate
         private static final long RECENT_MS = 10 * 60 * 1000L; // last-known still useful
@@ -358,14 +361,20 @@ public class MainActivity extends AppCompatActivity {
             final Location[] best = {null};
             final java.util.List<LocationListener> listeners = new java.util.ArrayList<>();
             final Handler h = new Handler(Looper.getMainLooper());
+            bestNet = null;
+            gnss = null;
+            if (Build.VERSION.SDK_INT >= 24 && hasFine()) { gnss = new GnssWatch(lm); gnss.start(h); }
 
             final Runnable stop = new Runnable() { public void run() {
                 for (LocationListener l : listeners) { try { lm.removeUpdates(l); } catch (Exception ignore) {} }
+                if (gnss != null && Build.VERSION.SDK_INT >= 24) gnss.stop();
             }};
 
             for (String pv : sources) {
                 LocationListener l = new LocationListener() {
                     @Override public void onLocationChanged(@NonNull Location loc) {
+                        if (LocationManager.NETWORK_PROVIDER.equals(loc.getProvider())
+                                && (bestNet == null || (loc.hasAccuracy() && loc.getAccuracy() < bestNet.getAccuracy()))) bestNet = loc;
                         if (done[0]) return;
                         if (best[0] == null || (loc.hasAccuracy() && (!best[0].hasAccuracy()
                                 || loc.getAccuracy() < best[0].getAccuracy()))) best[0] = loc;
@@ -432,6 +441,25 @@ public class MainActivity extends AppCompatActivity {
                 o.put("mock", isMock(loc));
                 o.put("provider", loc.getProvider());
                 o.put("source", "android");
+                // satellites used for this fix (-1 = unknown); a fake GPS fix has none
+                int sats = -1;
+                if (gnss != null && Build.VERSION.SDK_INT >= 24) sats = gnss.maxUsed;
+                if (sats < 0 && loc.getExtras() != null && loc.getExtras().containsKey("satellites"))
+                    sats = loc.getExtras().getInt("satellites", -1);
+                o.put("sats", sats);
+                // distance between this position and the phone-network (cell / Wi-Fi) position
+                Location net = bestNet;
+                if (net == null) {
+                    try {
+                        Location ln = lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+                        if (ln != null && System.currentTimeMillis() - ln.getTime() < 10 * 60000L) net = ln;
+                    } catch (Exception ignore) {}
+                }
+                if (net != null && !LocationManager.NETWORK_PROVIDER.equals(loc.getProvider())) {
+                    o.put("netDist", Math.round(loc.distanceTo(net)));
+                    o.put("netAcc", net.hasAccuracy() ? Math.round(net.getAccuracy()) : JSONObject.NULL);
+                }
+                o.put("check", PhoneCheck.check(MainActivity.this));
                 o.put("ok", true);
             } catch (Exception ignore) {}
             lastResult = o.toString();   // picked up by the page's next pollResult()

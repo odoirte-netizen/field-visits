@@ -387,6 +387,7 @@ public class TrackService extends Service {
             body.put("device", deviceId(c));
             body.put("batch", deviceId(c) + "-" + new JSONObject(q.get(0)).optLong("t") + "-" + n);
             body.put("points", pts);
+            body.put("check", PhoneCheck.check(c));   // fake-GPS apps / root, seen in the background too
             String res = post(url, body.toString());
             JSONObject r = new JSONObject(res);
             if (r.optBoolean("ok")) {
