@@ -501,7 +501,7 @@ function showMustChange(oldPw){
 }
 
 /* ---------------- shell + nav ---------------- */
-function pages(){ return ['summary','customers','visits','settings']; }
+function pages(){ return (S.me&&S.me.role==='rep') ? ['summary','visits','settings'] : ['summary','customers','visits','settings']; }
 function shell(){
   destroyCharts();
   var nav = pages().map(function(p){ return '<button data-p="'+p+'" class="'+(S.page===p?'on':'')+'">'+IC[p]+'<span>'+t(p)+'</span></button>'; }).join('');
@@ -892,24 +892,30 @@ function verifyModal(){
    PAGE 1 — SUMMARY (rep: own data only)
    ====================================================================== */
 function pgSummaryRep(){
-  S.day = addDays(todayStr(),-1);
+  S.day = todayStr(); S.month = todayStr().slice(0,7);
+  var todayList = call('visits',{from:S.day,to:S.day});
+  todayList.catch(function(){});
   call('summary',{month:S.month, day:S.day}).then(function(d){
     var r = d.reps[0] || {visitsMTD:0,visitsDay:0,clients:0,daysActive:0};
     var avg = d.workDaysDone? (r.visitsMTD/d.workDaysDone):0;
     $('#view').innerHTML =
-    '<div class="ptitle"><h1>'+t('summary')+'</h1><div class="sp"></div><div class="tools"><select id="s_m" class="in-f" style="width:auto">'+monthOptions(S.month)+'</select></div></div>'+
+    '<div class="ptitle"><h1>'+t('summary')+'</h1></div>'+
     '<div class="card" style="margin-bottom:14px;background:var(--grad);color:#fff;border:0"><div class="flex"><div>'+logo(46)+'</div><div><div style="font-size:19px;font-weight:800">'+esc(S.me.name)+'</div><div class="small" style="opacity:.9">'+mLabel(d.month)+'</div></div>'+
       '<button class="btn gold right" onclick="go(\'visits\')">'+IC.visits.replace('<svg','<svg width="18" height="18"')+' '+t('newVisit')+'</button></div></div>'+
     '<div class="kpis">'+
-      kpi('navy','visitsMTD','', t('visitsMTD'), fmt(r.visitsMTD), t('avgDaily')+': '+avg.toFixed(1))+
-      kpi('','visitsDay','', t('yesterday'), fmt(r.visitsDay), dLabel(d.day,true))+
+      kpi('navy','visitsDay','', t('today'), fmt(r.visitsDay), dLabel(d.day,true))+
+      kpi('','visitsMTD','', t('visitsMTD'), fmt(r.visitsMTD), t('avgDaily')+': '+avg.toFixed(1))+
       kpi('','clients','', t('clientsN'), fmt(r.clients), '')+
     '</div>'+
-    '<div class="card"><h2>'+t('dailyTrend')+'</h2><div class="chart"><canvas id="c_my"></canvas></div></div>';
-    $('#s_m').onchange=function(){ S.month=this.value; go('summary'); };
+    '<div class="card"><h2>'+t('myVisits')+' · '+t('today')+'</h2><div id="s_today"><div class="loading"><span class="spin"></span></div></div></div>';
     $$('[data-d]').forEach(function(b){ b.onclick=function(){ openDetails(b.getAttribute('data-d'), '', b.getAttribute('data-title')); }; });
-    var from=d.month+'-01', to=monthEnd(d.month); if(to>d.today) to=d.today;
-    call('visits',{from:from,to:to}).then(function(v){ trendChart('c_my', v, false); }).catch(function(){});
+    todayList.then(function(v){
+      var box=$('#s_today'); if(!box) return;
+      var list=v.visits.filter(function(x){ return x.status==='done'; });
+      if(!list.length){ box.innerHTML='<div class="empty">'+t('noVisitsDay')+'</div>'; return; }
+      box.innerHTML='<div class="tw"><table class="t">'+visitHead(false)+'<tbody>'+list.map(function(x,i){return visitRow(x,i,false);}).join('')+'</tbody></table></div>';
+      bindVisitRows(box, list);
+    }).catch(function(){ var box=$('#s_today'); if(box) box.innerHTML=''; });
   }).catch(fail);
 }
 
@@ -1133,7 +1139,7 @@ function pgVisitsRep(){
   if(!NV.day) NV.day=todayStr();
   var td=todayStr();
   Promise.all([S.clients?Promise.resolve(S.clients):call('clients'), call('visits',{from:td,to:td})]).then(function(r){
-    S.clients=r[0]; NV.open=r[1].open; NV.minVisit=r[1].minVisit||0; renderVisitsRep();
+    S.clients=r[0]; NV.open=r[1].open; NV.minVisit=r[1].minVisit||0; NV.pre={day:td, at:Date.now(), d:r[1]}; renderVisitsRep();
   }).catch(fail);
 }
 function renderVisitsRep(){
@@ -1174,7 +1180,8 @@ function renderVisitsRep(){
     $('#nv_s').onclick=finishVisit;
     $('#nv_x').onclick=function(){ if(!confirm(t('confirmCancel'))) return; call('cancelVisit',{id:o.id}).then(function(){ toast(t('visitCancelled')); NV.open=null; renderVisitsRep(); }).catch(function(e){ toast(errText(e),'bad'); if(e.code==='VISIT_CLOSED') go('visits'); }); };
   } else {
-    combo($('#nv_cb'), S.clients.clients, NV.code, function(code){ NV.code=code; $('#nv_alert').innerHTML=''; });
+    combo($('#nv_cb'), S.clients.clients, NV.code, function(code){ NV.code=code; $('#nv_alert').innerHTML='';
+      if(code && NV.gpsState!=='getting' && Date.now()-NV.gpsAt>45000) getGps(); });
     $('#nv_s').onclick=addVisit;
   }
   $('#nv_day').onchange=function(){ if(this.value){ NV.day=this.value; loadMyDay(); } };
@@ -1183,7 +1190,8 @@ function renderVisitsRep(){
 }
 function loadMyDay(){
   $$('[data-dd]').forEach(function(b){ b.classList.toggle('on', addDays(todayStr(), +b.getAttribute('data-dd'))===NV.day); });
-  call('visits',{from:NV.day,to:NV.day}).then(function(d){
+  var pre=NV.pre; NV.pre=null;
+  (pre && pre.day===NV.day && Date.now()-pre.at<10000 ? Promise.resolve(pre.d) : call('visits',{from:NV.day,to:NV.day})).then(function(d){
     var box=$('#nv_list'); if(!box) return;
     if(!d.visits.length){ box.innerHTML='<div class="empty">'+t('noVisitsDay')+' — '+dLabel(NV.day,true)+'</div>'; return; }
     var done=d.visits.filter(function(v){return v.status==='done';}).length;
@@ -1303,7 +1311,7 @@ function validateVisit(quiet){
 }
 /* use a reading from the last minute; if one is being taken, wait for it; otherwise take a fresh one */
 function withFreshGps(go, fail){
-  if(NV.gps && Date.now()-NV.gpsAt < 60000) return go(NV.gps);
+  if(NV.gps && Date.now()-NV.gpsAt < 120000) return go(NV.gps);
   if(NV.gpsState==='getting'){
     var w=setInterval(function(){ if(NV.gpsState==='getting') return; clearInterval(w); if(NV.gps) go(NV.gps); else { validateVisit(); if(fail) fail(); } }, 300);
     return;
@@ -1318,7 +1326,7 @@ function addVisit(){
   withFreshGps(function(g){
     call('addVisit',{visit:{code:NV.code, person:$('#nv_p').value.trim(), mobile:$('#nv_m').value.trim(), comment:$('#nv_c').value.trim(),
       gps:g, device:deviceId(), platform:platform()}}).then(function(){
-      toast(t('visitSaved'),'good'); NV.code=''; NV.day=todayStr(); renderVisitsRep();
+      toast(t('visitSaved'),'good'); NV.code=''; NV.day=todayStr(); NV.gpsAt=0; renderVisitsRep();
     }).catch(function(e){
       busy(false, t('saveVisit'));
       if(e.code==='VISIT_MISSING' && e.msg) showMissing(e.msg.split(','));
