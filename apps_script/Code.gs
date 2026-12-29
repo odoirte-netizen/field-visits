@@ -113,6 +113,7 @@ var ACTIONS = {
   deleteClient:    { manager: true, run: function (me, r) { return _deleteClient(r.code); } },
   visits:          { run: function (me, r) { return _visits(me, r); } },
   saveVisit:       { run: function (me, r) { return _saveVisit(me, r.visit); } },
+  addVisit:        { run: function (me, r) { return _addVisit(me, r.visit); } },
   startVisit:      { run: function (me, r) { return _startVisit(me, r.visit); } },
   finishVisit:     { run: function (me, r) { return _finishVisit(me, r.visit); } },
   cancelVisit:     { run: function (me, r) { return _cancelVisit(me, r.id); } },
@@ -1125,6 +1126,69 @@ function _shared(device, email, today) {
   if (!device) return false;
   return _rows(SH.visits).some(function (x) {
     return _str(x.device_id) === device && _low(x.rep_email) !== email && _visitDay(x) === today && _low(x.status) !== 'cancelled';
+  });
+}
+
+/** One-step visit (no check-in / check-out): customer + person + mobile + location → saved as done. */
+function _addVisit(me, v) {
+  v = v || {};
+  var code = _str(v.code), person = _str(v.person), mobile = _digits(_str(v.mobile)).replace(/[\s-]/g, ''),
+      g = _gpsIn(v.gps), missing = [];
+  if (!code) missing.push('CUSTOMER');
+  if (!person) missing.push('PERSON');
+  if (!mobile) missing.push('MOBILE');
+  else if (!/^\+?\d{8,15}$/.test(mobile)) missing.push('MOBILE_BAD');
+  if (!g.ok) missing.push('LOCATION');
+  if (missing.length) throw _err('VISIT_MISSING', missing.join(','));
+  return _lock(function () {
+    var client = _rows(SH.clients).filter(function (c) { return _str(c.code) === code; })[0];
+    if (!client) throw _err('VISIT_MISSING', 'CUSTOMER');
+    if (me.role !== 'manager' && _low(client.rep_email) !== me.email) throw _err('NOT_YOUR_CLIENT');
+    var s = _settings(), today = _today(), now = new Date(), time = _nowTime();
+    // visits left open from the old two-step flow (earlier days) → unfinished
+    _rows(SH.visits).forEach(function (x) {
+      if (_low(x.rep_email) === me.email && _low(x.status) === 'open' && _visitDay(x) !== today)
+        _update(SH.visits, x._row, { status: 'unfinished' });
+    });
+    var mine = _rows(SH.visits).filter(function (x) {
+      return _low(x.rep_email) === me.email && _visitDay(x) === today;
+    }).sort(function (a, b) { return _ts(a.time).localeCompare(_ts(b.time)); });
+    var chk = _check(client, { lat: g.lat, lon: g.lon, acc: g.acc, mock: g.mock, time: time, now: now }, mine);
+    var tags = chk.tags, add = function (t) { if (tags.indexOf(t) < 0) tags.push(t); };
+    if (_synthetic(g)) add('SYNTH');
+    _phoneTags(g, v.platform).forEach(add);
+    _saveCheck(me.email, g.check);
+    var device = _str(v.device).slice(0, 40);
+    if (_shared(device, me.email, today)) add('SHARED_DEVICE');
+    // automatic track points from the last 20 minutes: was the rep really near the customer?
+    var cLat = _num(client.lat), cLon = _num(client.lon);
+    if (cLat !== null && cLon !== null) {
+      var tp = _trackOf(me.email, today, now.getTime() - 20 * 60000, now.getTime() + 60000).points;
+      if (tp.some(function (q) { return q.mock; })) add('MOCK');
+      if (tp.length >= 2 && tp.every(function (q) { var dd = _haversine(cLat, cLon, q.lat, q.lon); return dd !== null && dd > Math.max(s.far_limit_m, (q.acc || 0) + 300); })) add('TRACK_FAR');
+    }
+    var flag = tags.some(function (t) { return STRONG_TAGS.indexOf(t) >= 0; });
+    var id = 'V' + Utilities.formatDate(now, TZ, 'yyMMddHHmmss') + Math.floor(Math.random() * 900 + 100);
+    _append(SH.visits, {
+      id: id, ts: now, date: "'" + today, time: "'" + time, rep_email: me.email, rep_name: me.name,
+      client_code: code, client_name: _str(client.name), visit_type: 'visit',
+      lat: g.lat, lon: g.lon, accuracy: g.acc === null ? '' : Math.round(g.acc), altitude: g.alt === null ? '' : g.alt,
+      mock: g.mock, distance_m: chk.distance === null ? '' : chk.distance, flag: flag, tags: tags.join(' '),
+      comment: _str(v.comment).slice(0, 500), person_name: person.slice(0, 80), person_mobile: mobile,
+      source: g.source || 'web', status: 'done', gps_info: _gpsInfo(g), device_id: device,
+      platform: _str(v.platform).slice(0, 30)
+    });
+    // first clean visit fixes the customer's location
+    if (!flag && (cLat === null || cLon === null) && (g.acc === null || g.acc <= 150)) {
+      _update(SH.clients, client._row, { lat: g.lat, lon: g.lon });
+    }
+    if (flag && _bool(s.email_alerts)) {
+      try {
+        MailApp.sendEmail(MANAGER_EMAIL, 'Flagged visit: ' + me.name + ' → ' + _str(client.name),
+          'Rep: ' + me.name + '\nCustomer: ' + _str(client.name) + '\nTime: ' + today + ' ' + time + '\nFlags: ' + tags.join(', '));
+      } catch (e) { }
+    }
+    return { id: id, date: today, time: time, client: _str(client.name) };   // reps never see flags
   });
 }
 

@@ -577,11 +577,8 @@ function trackBar(){
     else if(st.background===false) h+=warn(sub('trk_bg'), t('btnAllowAll'), 'bg');
     if(st.on===false) h+=warn(sub('trk_off'), t('btnTurnOn'), 'loc');
     if(st.battery===false) h+=warn(sub('trk_battery'), t('btnBattery'), 'bat');
-    if(!h) h='<div class="small mut" style="font-weight:700">📍 '+sub('trk_ok_app')+'</div>';
-  } else {
-    h='<div class="small mut" style="font-weight:700">📍 '+sub('trk_ok_web')+'</div>';
   }
-  el.innerHTML=h;
+  el.innerHTML=h; el.style.display=h?'':'none';
   $$('[data-tf]',el).forEach(function(b){ b.onclick=function(){
     var f=b.getAttribute('data-tf');
     try{
@@ -734,7 +731,7 @@ function detailsTable(kind, rows, showRep){
   return h+'</tbody></table></div><div class="small mut" style="margin-top:8px">'+rows.length+'</div>';
 }
 var STRONG=['MOCK','FAR','FROZEN','TELEPORT','ROUND','BURST','DUP','SHORT','OUT_FAR','PIN_FROZEN','SYNTH','SHARED_DEVICE','CALL_DENIED','TRACK_FAR','SPOOF_ON','ROOTED','NO_SATS','NET_MISMATCH','NOT_APP'];
-function visitHead(showRep){ var mgr=S.me.role==='manager'; return '<thead><tr><th>'+t('date')+'</th><th>'+t('time')+'</th><th class="n">'+t('duration')+'</th>'+(showRep?'<th>'+t('rep')+'</th>':'')+'<th>'+t('customer')+'</th><th>'+t('area')+'</th><th>'+t('person')+'</th><th>'+t('mobile')+'</th>'+(mgr?'<th>'+t('flags')+'</th><th class="n">'+t('distance')+'</th>':'')+'<th>'+t('pin')+'</th></tr></thead>'; }
+function visitHead(showRep){ var mgr=S.me.role==='manager'; return '<thead><tr><th>'+t('date')+'</th><th>'+t('time')+'</th>'+(mgr?'<th class="n">'+t('duration')+'</th>':'')+(showRep?'<th>'+t('rep')+'</th>':'')+'<th>'+t('customer')+'</th><th>'+t('area')+'</th><th>'+t('person')+'</th><th>'+t('mobile')+'</th>'+(mgr?'<th>'+t('flags')+'</th><th class="n">'+t('distance')+'</th>':'')+'<th>'+t('pin')+'</th></tr></thead>'; }
 function tagsHtml(v){
   var st=v.status&&v.status!=='done'?'<span class="pill '+(v.status==='open'?'mid':'grey')+'">'+t('st_'+v.status)+'</span> ':'';
   var ver=v.verify==='confirmed'?' <span class="pill good">'+t('v_confirmed')+'</span>':(v.verify==='noanswer'?' <span class="pill grey">'+t('v_noanswer')+'</span>':'');
@@ -759,7 +756,7 @@ function durHtml(v){
 }
 function visitRow(v,i,showRep){
   var mgr=S.me.role==='manager', dim=v.status==='cancelled'||v.status==='unfinished';
-  return '<tr data-vi="'+i+'" style="cursor:pointer'+(mgr&&v.flag?';background:#fff7f7':'')+(dim?';opacity:.6':'')+'"><td>'+dLabel(v.date)+'</td><td dir="ltr" style="text-align:start">'+timeRange(v)+'</td><td class="n">'+durHtml(v)+'</td>'+(showRep?'<td>'+esc(v.repName)+'</td>':'')+
+  return '<tr data-vi="'+i+'" style="cursor:pointer'+(mgr&&v.flag?';background:#fff7f7':'')+(dim?';opacity:.6':'')+'"><td>'+dLabel(v.date)+'</td><td dir="ltr" style="text-align:start">'+timeRange(v)+'</td>'+(mgr?'<td class="n">'+durHtml(v)+'</td>':'')+(showRep?'<td>'+esc(v.repName)+'</td>':'')+
    '<td class="wrap"><b>'+esc(v.client)+'</b>'+(!mgr&&v.status&&v.status!=='done'?' <span class="pill grey">'+t('st_'+v.status)+'</span>':'')+'</td><td>'+esc(v.area)+'</td><td>'+esc(v.person)+'</td><td dir="ltr">'+esc(v.mobile)+'</td>'+
    (mgr?'<td class="wrap">'+tagsHtml(v)+'</td><td class="n">'+(v.dist==null?'—':fmt(v.dist)+' m')+'</td>':'')+
    '<td>'+(v.lat!=null?'<a href="https://www.google.com/maps?q='+v.lat+','+v.lon+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+t('openMap')+'</a>':'')+'</td></tr>';
@@ -771,7 +768,9 @@ function visitModal(v){
   var line=function(k,val){ return '<tr><td class="mut">'+k+'</td><td class="wrap"><b>'+val+'</b></td></tr>'; };
   var b='<div class="tw"><table class="t"><tbody>'+
     line(t('date'), dLabel(v.date,true))+
-    line(t('checkIn'), esc(v.time))+line(t('checkOut'), v.out?esc(v.out):(v.status&&v.status!=='done'?t('st_'+v.status):'—'))+line(t('duration'), durHtml(v))+
+    (v.out||v.dur!=null||(v.status&&v.status!=='done')
+      ? line(t('checkIn'), esc(v.time))+line(t('checkOut'), v.out?esc(v.out):(v.status&&v.status!=='done'?t('st_'+v.status):'—'))+line(t('duration'), durHtml(v))
+      : line(t('time'), esc(v.time)))+
     line(t('rep'), esc(v.repName))+line(t('customer'), esc(v.client)+' <span class="mut">('+esc(v.code)+')</span>')+
     line(t('area'), esc(v.area))+line(t('person'), esc(v.person))+line(t('mobile'), v.mobile?'<a dir="ltr" href="tel:'+esc(v.mobile)+'">'+esc(v.mobile)+'</a>':'')+
     (v.comment?line(t('notes'), esc(v.comment)):'')+
@@ -1155,11 +1154,14 @@ function renderVisitsRep(){
       '<div style="text-align:center;margin-top:10px"><button class="btn red sm" id="nv_x">'+t('cancelVisit')+'</button></div></div>';
   } else {
     top='<div class="card" style="margin-bottom:16px;border-top:4px solid var(--gold)">'+
-      '<div class="flex"><h2 style="margin:0">'+t('newVisit')+'</h2><span class="pill right">'+t('step1')+'</span></div><div style="height:10px"></div>'+
+      '<div class="flex"><h2 style="margin:0">'+t('newVisit')+'</h2></div><div style="height:10px"></div>'+
       '<div id="nv_alert"></div>'+
       '<div class="fld"><label class="f">'+t('chooseCustomer')+' *</label><div id="nv_cb"></div></div>'+
+      '<div class="row"><div class="fld"><label class="f">'+t('personName')+' *</label><input id="nv_p" class="in-f" autocomplete="off" value="'+esc(NV.person||'')+'"></div>'+
+      '<div class="fld"><label class="f">'+t('mobile')+' *</label><input id="nv_m" class="in-f" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" autocomplete="off" value="'+esc(NV.mobile||'')+'"></div></div>'+
+      '<div class="fld"><label class="f">'+t('notes')+'</label><textarea id="nv_c" class="in-f"></textarea></div>'+
       '<div class="fld"><label class="f">'+t('location')+' *</label><div id="nv_loc"></div></div>'+
-      '<button class="btn gold big" id="nv_s">'+t('startVisit')+'</button></div>';
+      '<button class="btn gold big" id="nv_s">'+t('saveVisit')+'</button></div>';
   }
   $('#view').innerHTML='<div class="ptitle"><h1>'+t('visits')+'</h1></div>'+top+
    '<div class="card"><div class="flex" style="margin-bottom:10px"><h2 style="margin:0">'+t('myVisits')+'</h2>'+
@@ -1173,7 +1175,7 @@ function renderVisitsRep(){
     $('#nv_x').onclick=function(){ if(!confirm(t('confirmCancel'))) return; call('cancelVisit',{id:o.id}).then(function(){ toast(t('visitCancelled')); NV.open=null; renderVisitsRep(); }).catch(function(e){ toast(errText(e),'bad'); if(e.code==='VISIT_CLOSED') go('visits'); }); };
   } else {
     combo($('#nv_cb'), S.clients.clients, NV.code, function(code){ NV.code=code; $('#nv_alert').innerHTML=''; });
-    $('#nv_s').onclick=startVisit;
+    $('#nv_s').onclick=addVisit;
   }
   $('#nv_day').onchange=function(){ if(this.value){ NV.day=this.value; loadMyDay(); } };
   $$('[data-dd]').forEach(function(b){ b.onclick=function(){ NV.day=addDays(todayStr(), +b.getAttribute('data-dd')); $('#nv_day').value=NV.day; loadMyDay(); }; });
@@ -1255,7 +1257,7 @@ function getGps(cb){
     wid=navigator.geolocation.watchPosition(function(p){
       samples.push({lat:p.coords.latitude, lon:p.coords.longitude, accuracy:p.coords.accuracy, altitude:p.coords.altitude});
       if(samples.length>=5 && Date.now()-t0>=5000) finish();
-    }, function(e){ if(e && e.code===1) finish('web'); }, {enableHighAccuracy:true, timeout:20000, maximumAge:0});
+    }, function(e){ if(e && e.code===1){ geoBlocked(); finish('web'); } }, {enableHighAccuracy:true, timeout:20000, maximumAge:0});
   };
   if(window.AndroidGPS && AndroidGPS.requestLocation){
     try{ AndroidGPS.requestLocation(); }catch(e){ return web('android-web'); }
@@ -1275,6 +1277,8 @@ function getGps(cb){
   }
   web('web');
 }
+/* opened inside our own launcher page and location is blocked there → ask the launcher to open the app directly */
+function geoBlocked(){ try{ if(window.top && window.top!==window) window.top.postMessage({fv:'geoBlocked'},'*'); }catch(e){} }
 function showMissing(miss){
   var a=$('#nv_alert'); if(!a) return;
   a.innerHTML = miss.length? '<div class="alert"><b>⚠ '+t('completeTitle')+'</b><ul>'+miss.map(function(k){
@@ -1284,16 +1288,15 @@ function showMissing(miss){
 }
 function validateVisit(quiet){
   var miss=[], finishing=!!NV.open;
-  if(finishing){
+  if(!finishing && !NV.code) miss.push('CUSTOMER');
+  if($('#nv_p')){
     var p=$('#nv_p').value.trim(), m=$('#nv_m').value.replace(/[\s-]/g,'');
     if(!p) miss.push('PERSON');
     if(!m) miss.push('MOBILE'); else if(!/^\+?\d{8,15}$/.test(m)) miss.push('MOBILE_BAD');
     $('#nv_p').classList.toggle('err', miss.indexOf('PERSON')>=0);
     $('#nv_m').classList.toggle('err', miss.indexOf('MOBILE')>=0||miss.indexOf('MOBILE_BAD')>=0);
-  } else {
-    if(!NV.code) miss.push('CUSTOMER');
-    var ci=$('#nv_cb input'); if(ci) ci.classList.toggle('err', miss.indexOf('CUSTOMER')>=0);
   }
+  if(!finishing){ var ci=$('#nv_cb input'); if(ci) ci.classList.toggle('err', miss.indexOf('CUSTOMER')>=0); }
   if(!NV.gps && NV.gpsState!=='getting') miss.push('LOCATION');   // still searching = not missing, we wait
   showMissing(miss);
   return miss;
@@ -1308,6 +1311,21 @@ function withFreshGps(go, fail){
   getGps(function(g){ if(g) go(g); else { validateVisit(); if(fail) fail(); } });
 }
 function busy(on, label){ var b=$('#nv_s'); if(!b) return; b.disabled=on; b.innerHTML=on?'<span class="spin"></span>':label; }
+function addVisit(){
+  var miss=validateVisit();
+  if(miss.length){ if(miss.indexOf('LOCATION')>=0 && NV.gpsState!=='getting') getGps(); return; }
+  busy(true);
+  withFreshGps(function(g){
+    call('addVisit',{visit:{code:NV.code, person:$('#nv_p').value.trim(), mobile:$('#nv_m').value.trim(), comment:$('#nv_c').value.trim(),
+      gps:g, device:deviceId(), platform:platform()}}).then(function(){
+      toast(t('visitSaved'),'good'); NV.code=''; NV.day=todayStr(); renderVisitsRep();
+    }).catch(function(e){
+      busy(false, t('saveVisit'));
+      if(e.code==='VISIT_MISSING' && e.msg) showMissing(e.msg.split(','));
+      else toast(errText(e),'bad');
+    });
+  }, function(){ busy(false, t('saveVisit')); });
+}
 function startVisit(){
   var miss=validateVisit();
   if(miss.length){ if(miss.indexOf('LOCATION')>=0 && NV.gpsState!=='getting') getGps(); return; }
