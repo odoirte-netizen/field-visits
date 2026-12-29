@@ -900,12 +900,10 @@ function pgSummaryRep(){
     var avg = d.workDaysDone? (r.visitsMTD/d.workDaysDone):0;
     $('#view').innerHTML =
     '<div class="ptitle"><h1>'+t('summary')+'</h1></div>'+
-    '<div class="card" style="margin-bottom:14px;background:var(--grad);color:#fff;border:0"><div class="flex"><div>'+logo(46)+'</div><div><div style="font-size:19px;font-weight:800">'+esc(S.me.name)+'</div><div class="small" style="opacity:.9">'+mLabel(d.month)+'</div></div>'+
+    '<div class="card" style="margin-bottom:14px;background:var(--grad);color:#fff;border:0"><div class="flex"><div>'+logo(46)+'</div><div><div style="font-size:19px;font-weight:800">'+esc(S.me.name)+'</div><div class="small" style="opacity:.9">'+dLabel(d.day,true)+'</div></div>'+
       '<button class="btn gold right" onclick="go(\'visits\')">'+IC.visits.replace('<svg','<svg width="18" height="18"')+' '+t('newVisit')+'</button></div></div>'+
     '<div class="kpis">'+
       kpi('navy','visitsDay','', t('today'), fmt(r.visitsDay), dLabel(d.day,true))+
-      kpi('','visitsMTD','', t('visitsMTD'), fmt(r.visitsMTD), t('avgDaily')+': '+avg.toFixed(1))+
-      kpi('','clients','', t('clientsN'), fmt(r.clients), '')+
     '</div>'+
     '<div class="card"><h2>'+t('myVisits')+' · '+t('today')+'</h2><div id="s_today"><div class="loading"><span class="spin"></span></div></div></div>';
     $$('[data-d]').forEach(function(b){ b.onclick=function(){ openDetails(b.getAttribute('data-d'), '', b.getAttribute('data-title')); }; });

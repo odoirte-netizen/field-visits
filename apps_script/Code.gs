@@ -546,7 +546,10 @@ function _clientsFor(me) {
     var k = _str(v.client_code), d = _ds(v.date);
     if (!last[k] || d > last[k]) last[k] = d;
   });
-  list.forEach(function (c) { c.lastVisit = last[c.code] || ''; });
+  list.forEach(function (c) {
+    c.lastVisit = last[c.code] || '';
+    if (me.role !== 'manager') { delete c.map; delete c.lat; delete c.lon; delete c.hasLoc; }   // reps never get saved customer locations
+  });
   list.sort(function (a, b) { return a.name.localeCompare(b.name); });
   var reps = me.role === 'manager' ? _rows(SH.users).filter(function (u) { return _role(u) === 'rep'; })
     .map(function (u) { return { email: _low(u.email), name: _str(u.name) || _low(u.email), active: _active(u) }; })
@@ -968,7 +971,7 @@ function _details(me, r) {
     return { kind: kind, rows: rows };
   }
   if (kind === 'clients') {
-    return { kind: kind, rows: _clientsFor({ role: 'manager' }).clients.filter(function (c) { return !rep || c.rep === rep; }) };
+    return { kind: kind, rows: _clientsFor(mgr ? { role: 'manager' } : me).clients.filter(function (c) { return !rep || c.rep === rep; }) };
   }
   var from, to, onlyFake = /fake/.test(kind);
   if (/Day$/.test(kind)) { from = to = day; }
